@@ -3,12 +3,21 @@ import { countryRegion } from './visitor-region.mjs';
 const productionOrigin = 'https://keithski.eaxmarketplace.com';
 const countryEndpoint = 'https://api.country.is/';
 const measurementId = 'G-0NGL92QQ2Y';
+const apkDownloadLink = document.getElementById('android-direct-download');
 let analyticsEnabled = false;
 const analyticsAllowed = location.origin === productionOrigin ? mayLoadAnalytics() : Promise.resolve(false);
 const analyticsReady = analyticsAllowed.then((allowed) => {
-  if (allowed) enableAnalytics();
+  if (!allowed) return;
+  enableAnalytics();
+  if (apkDownloadLink) {
+    const downloadUrl = new URL(apkDownloadLink.href);
+    if (downloadUrl.origin === 'https://zealot.peakwalk.tech') {
+      downloadUrl.searchParams.set('apk_analytics', 'website');
+      apkDownloadLink.href = downloadUrl.href;
+    }
+  }
 });
-document.getElementById('android-direct-download')?.addEventListener('click', () => {
+apkDownloadLink?.addEventListener('click', () => {
   trackGa4Event('apk_download_clicked');
 });
 
